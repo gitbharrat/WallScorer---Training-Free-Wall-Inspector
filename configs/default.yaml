@@ -1,0 +1,105 @@
+# WallScorer deterministic settings.
+#
+# Nothing here is learned.  Every value is either a pooling geometry, a
+# wall-relative statistical cut, or a reference amplitude used to map a
+# measurement onto [0, 1].
+
+normalize:
+  long_side: 1024          # images are analysed at this resolution
+  illumination_scale: 65   # window used to estimate slow shading
+  min_contrast: 0.25       # keeps flat walls from being amplified into noise
+  contrast_scale: 17       # window used to measure raw, physical contrast
+
+pyramid:
+  scales: [3, 5, 9, 17, 33, 65]
+  micro_scales: [3, 5, 9]
+  macro_scales: [17, 33, 65]
+  directional_pairs: [[1, 9], [1, 15], [3, 31]]
+
+detect:
+  mad_lambda: 3.0             # response > median + lambda * MAD is active
+  min_amplitude: 0.10         # floor on the normalized band contrast
+  min_component_contrast: 0.08  # a defect must alter the surface this much
+  persistence_floor: 0.30     # weight of a texture living in a single band
+  roughness_reference: 0.25   # micro contrast that counts as fully rough
+  closing_size: 3
+  min_area_px: 8
+  max_defects: 40
+
+# Repeated anomalies of one size band are judged as a region, not one by one.
+texture:
+  orange_peel:
+    min_scale: 3
+    max_scale: 17
+    min_area_fraction: 0.0
+    max_area_fraction: 0.15
+    group_radius: 17            # bumps within this radius form one region
+    min_seeds: 14
+    min_density: 0.3            # members per kilopixel of grouped region
+    min_fill: 0.12              # members must cover the region they form
+    max_anisotropy: 0.42
+    max_dark_share: 0.80        # texture has highlights too; a hole is only dark
+    min_coverage: 0.01          # fraction of wall the region must occupy
+  rough_plaster:
+    min_scale: 33
+    max_scale: 65
+    min_area_fraction: 0.001    # broad unevenness is made of broad pieces
+    max_area_fraction: 0.25
+    group_radius: 49
+    min_seeds: 4
+    min_density: 0.0
+    min_fill: 0.12
+    max_anisotropy: 0.75
+    max_dark_share: 0.80
+    min_coverage: 0.03
+
+rules:
+  crack:
+    min_slenderness: 8.0      # length over width; branching keeps this high
+    max_thickness_px: 25.0
+    min_anisotropy: 0.18
+    min_persistence: 0.30
+    max_fill_ratio: 0.70
+    min_dark_share: 0.52
+    min_length_px: 80         # a fracture runs; a chain of specks does not
+    max_scale: 33             # and it stays narrow however far it runs
+  dust:
+    max_area_fraction: 0.0008
+    min_compactness: 0.30
+    max_persistence: 0.55
+    max_scale: 9
+
+severity:
+  strength_reference: 0.25   # a 25% contrast drop counts as full strength
+  low: 0.33
+  medium: 0.66
+  default:
+    strength: 0.35
+    extent: 0.35
+    persistence: 0.20
+    scale: 0.10
+    extent_reference: 0.25
+  crack:
+    strength: 0.30
+    extent: 0.30
+    persistence: 0.30
+    scale: 0.10
+    extent_reference: 0.35
+  dust:
+    strength: 0.15
+    extent: 0.55
+    persistence: 0.20
+    scale: 0.10
+    extent_reference: 0.02
+  orange_peel:
+    strength: 0.45
+    extent: 0.30
+    persistence: 0.20
+    scale: 0.05
+    extent_reference: 0.60
+  rough_plaster:
+    strength: 0.40
+    extent: 0.30
+    persistence: 0.15
+    scale: 0.15
+    extent_reference: 0.65
